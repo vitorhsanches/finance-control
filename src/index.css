@@ -2741,3 +2741,539 @@ td select:focus,
 .bill-delete-options label.disabled { color: #94a3b8; background: #f8fafc; cursor: not-allowed; }
 .bill-delete-warning { padding: 10px; color: #92400e !important; background: #fffbeb; border-radius: 10px; font-size: 0.82rem; }
 .bill-delete-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+
+/* ================================
+   Visual refresh — camada final
+   Identidade azul-marinho + azul/verde da marca, superfícies mais
+   profundas e hierarquia tipográfica mais clara. Somente apresentação:
+   nenhum comportamento, cálculo ou texto funcional é alterado aqui.
+   ================================ */
+
+:root {
+  --canvas: #edf1f7;
+  --surface: #ffffff;
+  --surface-subtle: #f6f8fc;
+  --text: #16233c;
+  --muted: #55657c;
+  --border: #dde5f0;
+  --border-strong: #c3d0e2;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --accent: #0d9488;
+  --success: #15803d;
+  --warning: #b45309;
+  --danger: #b42318;
+  --focus: rgba(37, 99, 235, 0.28);
+  --radius-sm: 9px;
+  --radius-md: 13px;
+  --radius-lg: 18px;
+  --shadow-subtle: 0 1px 2px rgba(16, 24, 40, 0.05), 0 8px 24px -16px rgba(16, 24, 40, 0.22);
+  --shadow-lift: 0 2px 4px rgba(16, 24, 40, 0.06), 0 16px 36px -18px rgba(16, 24, 40, 0.3);
+  --gradient-brand: linear-gradient(135deg, #2563eb 0%, #0e7490 58%, #0d9488 100%);
+}
+
+body {
+  background:
+    radial-gradient(56rem 30rem at 105% -8%, rgba(13, 148, 136, 0.09), transparent 60%),
+    radial-gradient(48rem 26rem at -12% -6%, rgba(37, 99, 235, 0.1), transparent 60%),
+    var(--canvas);
+  font-variant-numeric: tabular-nums;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: rgba(37, 99, 235, 0.22);
+}
+
+/* Foco de teclado sempre visível e consistente */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+a:focus-visible,
+summary:focus-visible,
+.file-label:focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ---------- Sidebar / navegação ---------- */
+
+.sidebar {
+  background:
+    radial-gradient(22rem 14rem at 0% -4%, rgba(13, 148, 136, 0.28), transparent 65%),
+    linear-gradient(180deg, #101d33 0%, #0a1322 100%);
+  border-right: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.brand {
+  padding: 6px 4px 14px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.brand-logo,
+.brand-mark {
+  box-shadow: 0 6px 16px -6px rgba(13, 148, 136, 0.65);
+}
+
+.brand strong {
+  font-size: 1.02rem;
+  letter-spacing: -0.01em;
+}
+
+.nav-group-label {
+  color: #7e90ab;
+}
+
+.nav {
+  border-radius: 11px;
+  transition: background 150ms ease, color 150ms ease, transform 150ms ease;
+}
+
+.nav svg {
+  flex: 0 0 auto;
+  opacity: 0.82;
+}
+
+.nav:hover {
+  background: rgba(148, 163, 184, 0.13);
+  transform: translateX(2px);
+}
+
+.nav.active {
+  background: var(--gradient-brand);
+  color: #fff;
+  box-shadow: 0 8px 20px -10px rgba(37, 99, 235, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.nav.active svg {
+  opacity: 1;
+}
+
+.sidebar-action {
+  border-radius: 10px;
+}
+
+/* ---------- Topbar / cabeçalho da página ---------- */
+
+.topbar h1 {
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.topbar .page-description {
+  color: var(--muted);
+}
+
+.sync-status {
+  box-shadow: var(--shadow-subtle);
+}
+
+/* ---------- Cartões, painéis e métricas ---------- */
+
+.metric,
+.panel,
+.dash-kpi,
+.dash-context > div {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-subtle);
+}
+
+.panel {
+  padding: 22px;
+}
+
+.panel-head {
+  padding-bottom: 12px;
+  border-bottom: 1px solid #edf1f7;
+}
+
+.panel h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.panel h2::before {
+  content: "";
+  width: 4px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--gradient-brand);
+  flex: 0 0 auto;
+}
+
+.metric {
+  position: relative;
+  overflow: hidden;
+  padding: 18px;
+  border-left-width: 1px;
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.metric::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: var(--primary);
+}
+
+.metric.good::before { background: linear-gradient(90deg, #16a34a, #0d9488); }
+.metric.bad::before { background: linear-gradient(90deg, #dc2626, #f97316); }
+.metric.warn::before { background: linear-gradient(90deg, #d97706, #f59e0b); }
+.metric.neutral::before { background: var(--gradient-brand); }
+
+.metric:hover,
+.dash-kpi:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-lift);
+}
+
+.metric span {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.metric strong {
+  color: var(--text);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.dash-kpi,
+.dash-context > div {
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.dash-primary {
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(26rem 16rem at 110% -20%, rgba(45, 212, 191, 0.35), transparent 60%),
+    linear-gradient(135deg, #0b2440 0%, #123a63 55%, #0e5a63 100%);
+  box-shadow: 0 20px 44px -22px rgba(11, 36, 64, 0.75);
+}
+
+.dash-eyebrow {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.dash-reserves > span {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+}
+
+.dash-progress {
+  background: #e6ecf4;
+}
+
+.dash-progress > span {
+  background: linear-gradient(90deg, #16a34a, #0d9488);
+}
+
+.dash-progress > span.over {
+  background: linear-gradient(90deg, #dc2626, #f97316);
+}
+
+/* ---------- Botões ---------- */
+
+.primary {
+  border-radius: 12px;
+  background: var(--gradient-brand);
+  font-weight: 750;
+  box-shadow: 0 8px 20px -10px rgba(37, 99, 235, 0.8);
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--gradient-brand);
+  filter: brightness(1.07);
+  box-shadow: 0 12px 26px -12px rgba(37, 99, 235, 0.85);
+  transform: translateY(-1px);
+}
+
+.primary:active:not(:disabled),
+.secondary:active:not(:disabled),
+.icon:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+}
+
+.secondary {
+  border-radius: 12px;
+  font-weight: 700;
+}
+
+.secondary:hover:not(:disabled) {
+  border-color: #9db1cc;
+  background: #eef3fa;
+  color: var(--text);
+}
+
+.icon {
+  border-radius: 11px;
+}
+
+.link-button {
+  font-weight: 700;
+}
+
+.link-button:hover {
+  color: var(--primary-hover);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- Campos ---------- */
+
+.field span {
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+td input,
+td select,
+.field input,
+.field select,
+.field textarea {
+  border-radius: 11px;
+  background: #fbfcfe;
+}
+
+td input:focus,
+td select:focus,
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  border-color: var(--primary);
+  background: #fff;
+  box-shadow: 0 0 0 4px var(--focus);
+}
+
+input[type="checkbox"] {
+  accent-color: var(--primary);
+}
+
+/* ---------- Tabelas ---------- */
+
+.table-wrap {
+  border-radius: 14px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.table-wrap th {
+  background: linear-gradient(180deg, #f8fafc, #f1f5fa);
+  color: #52637a;
+  letter-spacing: 0.07em;
+}
+
+.table-wrap td {
+  color: #24334d;
+}
+
+.table-wrap tbody tr:hover {
+  background: #eff5ff;
+}
+
+.transaction-table-wrap {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.transaction-summary,
+.transaction-filters,
+.filters,
+.bill-controls,
+.investment-controls,
+.installment-controls,
+.import-profile-row {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-subtle);
+}
+
+/* ---------- Badges, avisos e estados vazios ---------- */
+
+.badge,
+.type-badge,
+.return-badge,
+.bill-status-badge,
+.transaction-status {
+  border: 1px solid transparent;
+  letter-spacing: 0.01em;
+}
+
+.badge.good,
+.type-badge.income,
+.return-badge.return-positive,
+.bill-status-badge.bill-status-paid,
+.transaction-status.paid {
+  border-color: rgba(21, 128, 61, 0.22);
+}
+
+.badge.bad,
+.type-badge.expense,
+.return-badge.return-negative,
+.bill-status-badge.bill-status-overdue {
+  border-color: rgba(220, 38, 38, 0.2);
+}
+
+.notice {
+  border-radius: 13px;
+  font-weight: 600;
+}
+
+.empty {
+  border-radius: 14px;
+  padding: 28px 24px;
+  background:
+    radial-gradient(18rem 8rem at 50% -30%, rgba(37, 99, 235, 0.08), transparent 65%),
+    #fafcfe;
+}
+
+.summary-row,
+.list-row {
+  border-color: #e8eef6;
+}
+
+.financial-insight {
+  border-radius: 14px;
+  background: linear-gradient(180deg, #ffffff, var(--surface-subtle));
+  box-shadow: var(--shadow-subtle);
+}
+
+.investment-summary-item {
+  border-color: var(--border);
+  background: var(--surface-subtle);
+}
+
+.dropzone {
+  border-radius: 16px;
+  background:
+    radial-gradient(20rem 10rem at 50% -20%, rgba(13, 148, 136, 0.12), transparent 65%),
+    #f5f9ff;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+
+/* ---------- Tela de autenticação ---------- */
+
+.auth-screen {
+  background:
+    radial-gradient(38rem 24rem at 12% -6%, rgba(37, 99, 235, 0.2), transparent 60%),
+    radial-gradient(34rem 22rem at 105% 108%, rgba(13, 148, 136, 0.18), transparent 60%),
+    linear-gradient(180deg, #f4f7fc, #e9eef6);
+}
+
+.auth-card {
+  border-radius: 24px;
+  padding: 32px 30px;
+  box-shadow: 0 32px 80px -32px rgba(16, 24, 40, 0.38), var(--shadow-subtle);
+}
+
+.auth-logo {
+  box-shadow: 0 14px 30px -12px rgba(13, 148, 136, 0.55);
+  outline: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.auth-card .primary {
+  min-height: 46px;
+  font-size: 0.98rem;
+}
+
+/* ---------- Diálogo e barras de rolagem ---------- */
+
+.bill-delete-dialog {
+  border-radius: 20px;
+  box-shadow: 0 32px 80px -28px rgba(15, 23, 42, 0.5);
+}
+
+.bill-delete-options label {
+  border-radius: 13px;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+
+.bill-delete-options label:not(.disabled):hover {
+  border-color: var(--border-strong);
+  background: var(--surface-subtle);
+}
+
+.table-wrap,
+.sidebar-nav {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, 0.4) transparent;
+}
+
+.table-wrap::-webkit-scrollbar {
+  height: 10px;
+  width: 10px;
+}
+
+.table-wrap::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: rgba(100, 116, 139, 0.4);
+  background-clip: padding-box;
+}
+
+/* ---------- Ajustes mobile (sem mudar a estrutura de navegação) ---------- */
+
+@media (max-width: 720px) {
+  .panel {
+    padding: 17px 15px;
+    border-radius: 16px;
+  }
+
+  .metric {
+    padding: 15px 13px;
+    border-radius: 15px;
+  }
+
+  .auth-card {
+    padding: 26px 20px;
+    border-radius: 20px;
+  }
+
+  .transaction-table tr {
+    border-color: var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-subtle);
+  }
+
+  .sidebar.mobile-open {
+    background:
+      radial-gradient(22rem 14rem at 0% -4%, rgba(13, 148, 136, 0.28), transparent 65%),
+      linear-gradient(180deg, #101d33 0%, #0a1322 100%);
+  }
+}
+
+/* ---------- Movimento reduzido ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+
+  .metric:hover,
+  .dash-kpi:hover,
+  .nav:hover,
+  .primary:hover:not(:disabled),
+  .primary:active:not(:disabled),
+  .secondary:active:not(:disabled),
+  .icon:active:not(:disabled) {
+    transform: none;
+  }
+
+  .spin {
+    animation-duration: 2.4s;
+  }
+}
