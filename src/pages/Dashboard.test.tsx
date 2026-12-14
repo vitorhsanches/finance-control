@@ -64,8 +64,8 @@ describe('Dashboard 2.0 layout', () => {
     const primary = summary.querySelector('.dash-primary');
     expect(primary).not.toHaveTextContent('Receitas');
     expect(primary).not.toHaveTextContent('Gastos');
-    expect(primary).toHaveTextContent(/R\$\s*725/);
-    expect(primary).toHaveTextContent(/R\$\s*125/);
+    expect(primary).toHaveTextContent(/R\$\s*725,00/);
+    expect(primary).toHaveTextContent(/R\$\s*125,00/);
   });
 
   it('renders an accessible budget progress image and a negative status', () => {
@@ -79,7 +79,7 @@ describe('Dashboard 2.0 layout', () => {
     render(<Dashboard state={state} month="2026-07" displayName="Teste" email={null} />);
 
     expect(screen.getAllByText('Passou')).toHaveLength(2);
-    expect(screen.getAllByRole('img', { name: /Alimentação: R\$\s*125 gastos de R\$\s*100 de limite/ })).toHaveLength(2);
+    expect(screen.getAllByRole('img', { name: /Alimentação: R\$\s*125,00 gastos de R\$\s*100,00 de limite/ })).toHaveLength(2);
   });
 });
 

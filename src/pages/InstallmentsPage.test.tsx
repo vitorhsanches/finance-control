@@ -26,8 +26,8 @@ describe("InstallmentsPage overview", () => {
     expect(overview).toHaveTextContent("Parcelas no mês");
     expect(overview).toHaveTextContent("Maior cartão do mês");
     expect(overview).toHaveTextContent("Total em aberto");
-    expect(overview).toHaveTextContent("R$ 100");
-    expect(overview).toHaveTextContent("R$ 500");
+    expect(overview).toHaveTextContent("R$ 100,00");
+    expect(overview).toHaveTextContent("R$ 500,00");
     expect(screen.getByText("Fatura por cartão")).toBeInTheDocument();
     expect(screen.getByText("Maiores parcelas do mês")).toBeInTheDocument();
   });

@@ -162,7 +162,7 @@ describe('application flows', () => {
     expect(screen.getByText('Sem compromissos no mês selecionado.')).toBeInTheDocument();
     expect(screen.getByText('Nenhuma conta vencendo nos próximos 7 dias.')).toBeInTheDocument();
     const summary = screen.getByRole('region', { name: 'Resumo do mês' });
-    expect(within(summary).getAllByText(/R\$\s*0/).length).toBeGreaterThan(0);
+    expect(within(summary).getAllByText(/R\$\s*0,00/).length).toBeGreaterThan(0);
     expect(within(summary).getByText('Dentro do planejado')).toBeInTheDocument();
   });
 
@@ -173,11 +173,11 @@ describe('application flows', () => {
     expect(within(summary).getByText('Entradas')).toBeInTheDocument();
     expect(within(summary).getByText('Saídas')).toBeInTheDocument();
     expect(within(summary).getByText('Compromissos futuros')).toBeInTheDocument();
-    expect(within(summary).getByText('Saídas').parentElement).toHaveTextContent(/R\$\s*160/);
+    expect(within(summary).getByText('Saídas').parentElement).toHaveTextContent(/R\$\s*160,00/);
 
     fireEvent.change(screen.getByLabelText('Mês'), { target: { value: '2026-06' } });
 
-    expect(within(summary).getByText('Saídas').parentElement).toHaveTextContent(/R\$\s*10/);
+    expect(within(summary).getByText('Saídas').parentElement).toHaveTextContent(/R\$\s*10,00/);
   });
 
   it('keeps financial insights collapsed by default and toggles them open and closed', async () => {

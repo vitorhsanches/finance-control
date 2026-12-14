@@ -55,7 +55,7 @@ export function money(value: number, state?: FinanceState) {
   return new Intl.NumberFormat('pt-BR', {
     style: 'currency',
     currency: state?.settings.currency || 'BRL',
-    minimumFractionDigits: 0,
+    minimumFractionDigits: 2,
     maximumFractionDigits: 2
   }).format(toNumber(value));
 }
