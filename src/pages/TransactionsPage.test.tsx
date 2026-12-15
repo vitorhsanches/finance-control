@@ -18,9 +18,9 @@ describe("TransactionsPage summary", () => {
   it("renders entries, exits, balance and count from the filtered rows", () => {
     setup([income, expense]);
     const summary = screen.getByLabelText("Resumo dos lançamentos");
-    expect(summary).toHaveTextContent("EntradasR$ 3.000");
-    expect(summary).toHaveTextContent("SaídasR$ 250");
-    expect(summary).toHaveTextContent("SaldoR$ 2.750");
+    expect(summary).toHaveTextContent("EntradasR$ 3.000,00");
+    expect(summary).toHaveTextContent("SaídasR$ 250,00");
+    expect(summary).toHaveTextContent("SaldoR$ 2.750,00");
     expect(summary).toHaveTextContent("Lançamentos2");
   });
 
@@ -28,11 +28,11 @@ describe("TransactionsPage summary", () => {
     setup([income, expense]);
     const summary = screen.getByLabelText("Resumo dos lançamentos");
     fireEvent.change(screen.getByLabelText("Categoria"), { target: { value: "Casa" } });
-    expect(summary).toHaveTextContent("SaídasR$ 250");
+    expect(summary).toHaveTextContent("SaídasR$ 250,00");
     expect(summary).toHaveTextContent("Lançamentos1");
     fireEvent.change(screen.getByLabelText("Categoria"), { target: { value: "Todos" } });
     fireEvent.change(screen.getByPlaceholderText("Descrição, categoria ou conta"), { target: { value: "Salário" } });
-    expect(summary).toHaveTextContent("EntradasR$ 3.000");
+    expect(summary).toHaveTextContent("EntradasR$ 3.000,00");
     expect(summary).toHaveTextContent("Lançamentos1");
     fireEvent.click(screen.getByRole("button", { name: /limpar/i }));
     expect(summary).toHaveTextContent("Lançamentos2");
@@ -41,9 +41,9 @@ describe("TransactionsPage summary", () => {
   it("shows zeroes for an empty period and excludes other collections", () => {
     setup([]);
     const summary = screen.getByLabelText("Resumo dos lançamentos");
-    expect(summary).toHaveTextContent("EntradasR$ 0");
-    expect(summary).toHaveTextContent("SaídasR$ 0");
-    expect(summary).toHaveTextContent("SaldoR$ 0");
+    expect(summary).toHaveTextContent("EntradasR$ 0,00");
+    expect(summary).toHaveTextContent("SaídasR$ 0,00");
+    expect(summary).toHaveTextContent("SaldoR$ 0,00");
     expect(summary).toHaveTextContent("Lançamentos0");
   });
 });
