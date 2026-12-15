@@ -112,12 +112,20 @@ export function simpleHash(parts: unknown[]) {
   return slug(parts.map((p) => String(p ?? '')).join('|'));
 }
 
+function isRealCalendarDate(year: number, month: number, day: number) {
+  if (month < 1 || month > 12 || day < 1) return false;
+  const leapYear = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const daysInMonth = [31, leapYear ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  return day <= daysInMonth[month - 1];
+}
+
 export function parseDateToISO(value: string) {
   const raw = String(value || '').trim();
   if (!raw) return todayISO();
-  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+  const iso = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (iso) return isRealCalendarDate(Number(iso[1]), Number(iso[2]), Number(iso[3])) ? raw : todayISO();
   const br = raw.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-  if (br) return `${br[3]}-${br[2]}-${br[1]}`;
+  if (br) return isRealCalendarDate(Number(br[3]), Number(br[2]), Number(br[1])) ? `${br[3]}-${br[2]}-${br[1]}` : todayISO();
   const loose = new Date(raw);
   if (!Number.isNaN(loose.getTime())) {
     return `${loose.getFullYear()}-${String(loose.getMonth() + 1).padStart(2, '0')}-${String(loose.getDate()).padStart(2, '0')}`;
