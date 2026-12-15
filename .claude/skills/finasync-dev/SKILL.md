@@ -12,7 +12,7 @@ description: Use for any code work in the FinaSync repository (vitorhsanches/fin
 - React 18 + TypeScript + Vite 5, Tailwind (`package.json`, `tailwind.config.js`).
 - Supabase via `@supabase/supabase-js`; without `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` the app runs in localStorage mode (`.env.example`, `src/lib/supabaseClient.ts`).
 - Tests: Vitest + jsdom + Testing Library (`vitest.config.ts`), Playwright E2E (`playwright.config.ts`: desktop Chromium and Pixel 7, local and mocked-remote).
-- Deploy: Vercel, documented only in `README.md` ("Deploy na Vercel"). There is no Vercel config or deploy workflow in the repo; do not add one unless asked.
+- Deploy: Vercel through its GitHub integration (preview deployment on every PR; env vars in `README.md`, "Deploy na Vercel"). There is no `vercel.json` or deploy workflow in the repo; do not add one unless asked.
 
 ## Where things live
 
