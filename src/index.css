@@ -2326,6 +2326,11 @@ td select:focus,
   font-weight: 700;
 }
 
+.transaction-feedback .transaction-undo {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
 .transaction-filters {
   display: grid;
   grid-template-columns: minmax(220px, 1.5fr) repeat(3, minmax(135px, 0.8fr)) auto auto;
