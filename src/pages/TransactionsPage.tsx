@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronDown, Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import type { Transaction } from "../types";
 import { currentMonth, formatDate, money, todayISO, toNumber, uid, ym } from "../lib/utils";
@@ -10,6 +10,9 @@ const FALLBACK_EXPENSE_CATEGORIES = [
 ];
 const FALLBACK_INCOME_CATEGORIES = ["Salário", "Freelance", "Investimentos", "Outras receitas"];
 
+// Janela para desfazer a exclusão de um lançamento pelo aviso na tela.
+const UNDO_DELETE_WINDOW_MS = 8000;
+
 export function TransactionsPage({ state, updateState, month, onDeleteTransaction }: PageProps & { month: string; onDeleteTransaction: (transactionId: string) => Promise<void> }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("Todos");
@@ -20,6 +23,18 @@ export function TransactionsPage({ state, updateState, month, onDeleteTransactio
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   const [pendingDate, setPendingDate] = useState<string | null>(null);
   const [feedback, setFeedback] = useState("");
+  const [lastDeleted, setLastDeleted] = useState<{ transaction: Transaction; index: number } | null>(null);
+  const undoTimer = useRef<number | null>(null);
+
+  const clearUndo = () => {
+    if (undoTimer.current) window.clearTimeout(undoTimer.current);
+    undoTimer.current = null;
+    setLastDeleted(null);
+  };
+
+  useEffect(() => () => {
+    if (undoTimer.current) window.clearTimeout(undoTimer.current);
+  }, []);
 
   const expenseCategories = state.settings.categories.length
     ? state.settings.categories
@@ -69,6 +84,7 @@ export function TransactionsPage({ state, updateState, month, onDeleteTransactio
       essential: false,
       paid: true,
     };
+    clearUndo();
     updateState((previous) => ({ ...previous, transactions: [transaction, ...previous.transactions] }));
     setEditingId(transaction.id);
     setDraft(transaction);
@@ -76,6 +92,7 @@ export function TransactionsPage({ state, updateState, month, onDeleteTransactio
   };
 
   const startEditing = (transaction: Transaction) => {
+    clearUndo();
     setEditingId(transaction.id);
     setDraft({ ...transaction });
     setPendingDate(null);
@@ -103,6 +120,7 @@ export function TransactionsPage({ state, updateState, month, onDeleteTransactio
       transactions: previous.transactions.map((transaction) =>
         transaction.id === draft.id ? { ...transaction, ...draft } : transaction),
     }));
+    clearUndo();
     setEditingId(null);
     setDraft(null);
     setFeedback("Alterações salvas com sucesso.");
@@ -110,16 +128,39 @@ export function TransactionsPage({ state, updateState, month, onDeleteTransactio
 
   const remove = async (transaction: Transaction) => {
     if (!window.confirm(`Excluir o lançamento “${transaction.description}”?`)) return;
+    const index = state.transactions.findIndex((item) => item.id === transaction.id);
     try {
       await onDeleteTransaction(transaction.id);
       if (editingId === transaction.id) {
         setEditingId(null);
         setDraft(null);
       }
-      setFeedback("Lançamento excluído.");
+      clearUndo();
+      setLastDeleted({ transaction, index: index < 0 ? state.transactions.length : index });
+      setFeedback(`Lançamento “${transaction.description}” excluído.`);
+      undoTimer.current = window.setTimeout(() => {
+        undoTimer.current = null;
+        setLastDeleted(null);
+        setFeedback("");
+      }, UNDO_DELETE_WINDOW_MS);
     } catch {
       // The app shell keeps the transaction visible and reports the remote error.
     }
+  };
+
+  const undoDelete = () => {
+    if (!lastDeleted) return;
+    const { transaction, index } = lastDeleted;
+    clearUndo();
+    // A exclusão remota é definitiva e o id antigo fica bloqueado na
+    // sincronização, então a restauração entra como cópia com novo id.
+    const restored = { ...transaction, id: uid("tr") };
+    updateState((previous) => {
+      const transactions = [...previous.transactions];
+      transactions.splice(Math.min(index, transactions.length), 0, restored);
+      return { ...previous, transactions };
+    });
+    setFeedback("Lançamento restaurado.");
   };
 
   const clearFilters = () => {
@@ -139,7 +180,7 @@ export function TransactionsPage({ state, updateState, month, onDeleteTransactio
 
   return (
     <Panel title="Lançamentos" action={<button className="primary" onClick={add}><Plus size={16} /> Adicionar</button>}>
-      {feedback && <div className="transaction-feedback" role="status"><Check size={16} /> {feedback}</div>}
+      {feedback && <div className="transaction-feedback" role="status"><Check size={16} /> {feedback}{lastDeleted && <button type="button" className="secondary small transaction-undo" onClick={undoDelete}>Desfazer</button>}</div>}
 
       <div className="transaction-filters" aria-label="Filtros de lançamentos">
         <label className="field transaction-search">

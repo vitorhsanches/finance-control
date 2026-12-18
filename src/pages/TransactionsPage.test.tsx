@@ -1,5 +1,6 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { useState } from "react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { emptyState } from "../data/sample";
 import type { FinanceState } from "../types";
 import { TransactionsPage } from "./TransactionsPage";
@@ -45,5 +46,71 @@ describe("TransactionsPage summary", () => {
     expect(summary).toHaveTextContent("SaídasR$ 0,00");
     expect(summary).toHaveTextContent("SaldoR$ 0,00");
     expect(summary).toHaveTextContent("Lançamentos0");
+  });
+});
+
+function StatefulPage({ initial }: { initial: FinanceState["transactions"] }) {
+  const [state, setState] = useState<FinanceState>(() => {
+    const base = emptyState();
+    base.settings.selectedMonth = "2026-07";
+    base.transactions = initial;
+    return base;
+  });
+  return (
+    <TransactionsPage
+      state={state}
+      updateState={(updater) => setState((previous) => updater(previous))}
+      month="2026-07"
+      onDeleteTransaction={async (id) => {
+        setState((previous) => ({
+          ...previous,
+          transactions: previous.transactions.filter((item) => item.id !== id),
+        }));
+      }}
+    />
+  );
+}
+
+describe("TransactionsPage undo delete", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
+
+  it("shows an undo notice after deleting and restores the transaction", async () => {
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    render(<StatefulPage initial={[income, expense]} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Excluir lançamento Mercado" }));
+
+    expect(await screen.findByRole("button", { name: "Desfazer" })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Lançamento “Mercado” excluído.");
+    expect(screen.queryByRole("button", { name: "Excluir lançamento Mercado" })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Desfazer" }));
+
+    expect(screen.getByRole("button", { name: "Excluir lançamento Mercado" })).toBeInTheDocument();
+    expect(screen.getByText("Lançamento restaurado.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Desfazer" })).not.toBeInTheDocument();
+    const summary = screen.getByLabelText("Resumo dos lançamentos");
+    expect(summary).toHaveTextContent("SaídasR$ 250,00");
+    expect(summary).toHaveTextContent("Lançamentos2");
+  });
+
+  it("hides the undo notice after the window expires", async () => {
+    vi.useFakeTimers();
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    render(<StatefulPage initial={[income, expense]} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Excluir lançamento Mercado" }));
+    await act(async () => undefined);
+    expect(screen.getByRole("button", { name: "Desfazer" })).toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(8000);
+    });
+
+    expect(screen.queryByRole("button", { name: "Desfazer" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Excluir lançamento Mercado" })).not.toBeInTheDocument();
   });
 });
