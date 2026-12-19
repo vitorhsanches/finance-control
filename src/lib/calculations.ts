@@ -138,14 +138,15 @@ export function budgetRows(state: FinanceState, month: string) {
 }
 
 export function upcomingBills(state: FinanceState, days = 7) {
-  const now = new Date();
-  const limit = new Date();
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const limit = new Date(today);
   limit.setDate(limit.getDate() + days);
   return state.bills
     .filter((b) => !b.paid)
     .filter((b) => {
       const d = new Date(`${b.dueDate}T00:00:00`);
-      return d >= now && d <= limit;
+      return d >= today && d <= limit;
     })
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
 }

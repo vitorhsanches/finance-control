@@ -96,3 +96,56 @@ describe('Dashboard personalized greeting', () => {
     expect(welcome.closest('.mobile-hidden')).not.toBeNull();
   });
 });
+
+describe('Dashboard upcoming bills alert', () => {
+  function isoInDays(days: number) {
+    const date = new Date();
+    date.setDate(date.getDate() + days);
+    const pad = (value: number) => String(value).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  }
+
+  function bill(id: string, description: string, dueInDays: number, paid: boolean, amount = 100) {
+    return {
+      id, dueDate: isoInDays(dueInDays), description, category: 'Casa',
+      amount, recurring: false, frequency: 'Única' as const, priority: 'Alta' as const, paid,
+    };
+  }
+
+  function renderDashboard(bills: ReturnType<typeof bill>[]) {
+    const state = emptyState();
+    state.bills = bills;
+    render(<Dashboard state={state} month={isoInDays(0).slice(0, 7)} displayName="Teste" email={null} />);
+  }
+
+  it('shows pending bills due today and within 7 days at the top', () => {
+    renderDashboard([
+      bill('today', 'Conta de hoje', 0, false, 50),
+      bill('soon', 'Conta da semana', 7, false, 80),
+    ]);
+
+    const alert = screen.getByRole('alert', { name: 'Contas a vencer nos próximos 7 dias' });
+    expect(alert).toHaveTextContent('2 contas vencem nos próximos 7 dias');
+    expect(alert).toHaveTextContent('Conta de hoje');
+    expect(alert).toHaveTextContent('Conta da semana');
+    expect(alert).toHaveTextContent(/R\$\s*130,00/);
+  });
+
+  it('does not show bills that are already paid', () => {
+    renderDashboard([bill('paid', 'Conta paga', 2, true)]);
+
+    expect(screen.queryByRole('alert', { name: 'Contas a vencer nos próximos 7 dias' })).not.toBeInTheDocument();
+  });
+
+  it('does not show bills due after 7 days', () => {
+    renderDashboard([bill('later', 'Conta distante', 8, false)]);
+
+    expect(screen.queryByRole('alert', { name: 'Contas a vencer nos próximos 7 dias' })).not.toBeInTheDocument();
+  });
+
+  it('shows no alert when there are no bills in the period', () => {
+    renderDashboard([]);
+
+    expect(screen.queryByRole('alert', { name: 'Contas a vencer nos próximos 7 dias' })).not.toBeInTheDocument();
+  });
+});
