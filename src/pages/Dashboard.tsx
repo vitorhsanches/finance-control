@@ -48,8 +48,35 @@ export function Dashboard({
   const categoryAxisMax = chartAxisMaximum(data.categoryData.flatMap((row) => [row.realized, row.futureBills, row.installments]));
   const evolutionAxisMax = chartAxisMaximum(data.evolution.flatMap((row) => [row.receitas, row.despesas]));
 
+  const upcomingTotal = data.upcoming.reduce((sum, bill) => sum + toNumber(bill.amount), 0);
+
   return (
     <div className="page-stack dash-page">
+      {data.upcoming.length > 0 && (
+        <section className="notice warn upcoming-bills-alert" role="alert" aria-label="Contas a vencer nos próximos 7 dias">
+          <div className="upcoming-bills-alert-heading">
+            <strong>
+              {data.upcoming.length === 1
+                ? "1 conta vence nos próximos 7 dias"
+                : `${data.upcoming.length} contas vencem nos próximos 7 dias`}
+            </strong>
+            <strong>{money(upcomingTotal, state)}</strong>
+          </div>
+          <ul className="upcoming-bills-alert-list">
+            {data.upcoming.slice(0, 5).map((bill) => (
+              <li key={bill.id}>
+                <span>{bill.description} · vence em {formatDate(bill.dueDate)}</span>
+                <strong>{money(bill.amount, state)}</strong>
+              </li>
+            ))}
+          </ul>
+          {data.upcoming.length > 5 && (
+            <span className="upcoming-bills-alert-more">
+              E mais {data.upcoming.length - 5} conta(s) no período. Veja a lista completa em “Vencendo nos próximos 7 dias”.
+            </span>
+          )}
+        </section>
+      )}
       <div className="mobile-hidden dash-welcome">
         <Panel title={`Olá, ${welcomeName} 👋`}>
           <p className="muted">Acompanhe seu mês, seus gastos, contas futuras e investimentos em um só lugar.</p>

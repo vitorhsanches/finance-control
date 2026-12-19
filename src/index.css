@@ -3282,3 +3282,37 @@ input[type="checkbox"] {
     animation-duration: 2.4s;
   }
 }
+
+/* ---------- Aviso de contas a vencer (dashboard) ---------- */
+
+.upcoming-bills-alert {
+  margin-top: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.upcoming-bills-alert-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.upcoming-bills-alert-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  font-weight: 500;
+}
+
+.upcoming-bills-alert-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.upcoming-bills-alert-more {
+  font-weight: 500;
+}
