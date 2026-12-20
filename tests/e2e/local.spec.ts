@@ -47,7 +47,9 @@ test("adds, edits, filters and confirms deletion of a transaction", async ({ pag
 
   page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Excluir lançamento Café E2E" }).click();
-  await expect(page.getByText("Café E2E")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Excluir lançamento Café E2E" })).toHaveCount(0);
+  await expect(page.getByRole("status").filter({ hasText: "Lançamento “Café E2E” excluído." })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Desfazer" })).toBeVisible();
 });
 
 test("imports a generic CSV through mapping and preview", async ({ page }) => {
