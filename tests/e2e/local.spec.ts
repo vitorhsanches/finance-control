@@ -52,6 +52,22 @@ test("adds, edits, filters and confirms deletion of a transaction", async ({ pag
   await expect(page.getByRole("button", { name: "Desfazer" })).toBeVisible();
 });
 
+test("duplicates a transaction opening the copy filled for review", async ({ page }) => {
+  await page.getByRole("button", { name: "Lançamentos" }).click();
+  await page.getByRole("button", { name: "Adicionar" }).click();
+  await page.getByLabel("Descrição de Novo lançamento").fill("Café E2E");
+  await page.getByRole("button", { name: "Salvar Novo lançamento" }).click();
+  await expect(page.getByText("Café E2E")).toBeVisible();
+
+  await page.getByRole("button", { name: "Duplicar lançamento Café E2E" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Lançamento “Café E2E” duplicado." })).toBeVisible();
+  await expect(page.getByLabel("Descrição de Café E2E")).toHaveValue("Café E2E");
+
+  await page.getByRole("button", { name: "Salvar Café E2E" }).click();
+  await expect(page.getByRole("button", { name: "Excluir lançamento Café E2E" })).toHaveCount(2);
+  await expect(page.getByRole("button", { name: "Duplicar lançamento Café E2E" })).toHaveCount(2);
+});
+
 test("imports a generic CSV through mapping and preview", async ({ page }) => {
   await page.getByRole("button", { name: "Importar banco/cartão" }).click();
   await page.getByLabel(/Selecionar arquivos/).setInputFiles({

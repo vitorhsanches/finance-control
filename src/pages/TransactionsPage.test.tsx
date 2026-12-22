@@ -71,6 +71,54 @@ function StatefulPage({ initial }: { initial: FinanceState["transactions"] }) {
   );
 }
 
+describe("TransactionsPage duplicate", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("duplicates a transaction with today's date and opens it filled for review", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 6, 15, 12, 0, 0));
+    const original = { ...expense, category: "Mercado", paymentMethod: "Crédito", accountOrCard: "Nubank", source: "import", externalHash: "hash-1" };
+    render(<StatefulPage initial={[original]} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Duplicar lançamento Mercado" }));
+
+    expect(screen.getByRole("status")).toHaveTextContent("Lançamento “Mercado” duplicado. Confira os dados e salve as alterações.");
+    expect(screen.getByLabelText("Descrição de Mercado")).toHaveValue("Mercado");
+    expect(screen.getByLabelText("Data de Mercado")).toHaveValue("2026-07-15");
+    expect(screen.getByLabelText("Categoria de Mercado")).toHaveValue("Mercado");
+    expect(screen.getByLabelText("Conta/cartão de Mercado")).toHaveValue("Nubank");
+    expect(screen.getByLabelText("Pagamento de Mercado")).toHaveValue("Crédito");
+    expect(screen.getByLabelText("Tipo de Mercado")).toHaveValue("expense");
+
+    fireEvent.click(screen.getByRole("button", { name: "Salvar Mercado" }));
+
+    expect(screen.getAllByRole("button", { name: "Excluir lançamento Mercado" })).toHaveLength(2);
+    expect(screen.getAllByRole("button", { name: "Duplicar lançamento Mercado" })).toHaveLength(2);
+    const summary = screen.getByLabelText("Resumo dos lançamentos");
+    expect(summary).toHaveTextContent("SaídasR$ 500,00");
+    expect(summary).toHaveTextContent("Lançamentos2");
+  });
+
+  it("keeps the copy visible in a past month by dating it on the first of that month", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 22, 12, 0, 0));
+    render(<StatefulPage initial={[income]} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Duplicar lançamento Salário" }));
+
+    expect(screen.getByLabelText("Data de Salário")).toHaveValue("2026-07-01");
+    expect(screen.getByLabelText("Tipo de Salário")).toHaveValue("income");
+
+    fireEvent.click(screen.getByRole("button", { name: "Salvar Salário" }));
+
+    const summary = screen.getByLabelText("Resumo dos lançamentos");
+    expect(summary).toHaveTextContent("EntradasR$ 6.000,00");
+    expect(summary).toHaveTextContent("Lançamentos2");
+  });
+});
+
 describe("TransactionsPage undo delete", () => {
   afterEach(() => {
     vi.restoreAllMocks();
