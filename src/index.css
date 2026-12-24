@@ -2368,7 +2368,8 @@ td select:focus,
   font-variant-numeric: tabular-nums;
 }
 .transaction-clear:disabled { opacity: 0.45; cursor: default; }
-.transaction-results { margin: 12px 2px 8px; color: #64748b; font-size: 0.82rem; }
+.transaction-results { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 2px 8px; color: #64748b; font-size: 0.82rem; }
+.transaction-export:disabled { opacity: 0.45; cursor: default; }
 .transaction-results strong { color: #0f172a; font-variant-numeric: tabular-nums; }
 .transaction-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0 0 14px; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 10px; background: #f8fafc; }
 .transaction-summary-item { min-width: 0; }
