@@ -7,7 +7,8 @@ import {
   getFirstPaymentMonth,
   getInstallmentAmount,
   getInstallmentsForMonth,
-  getMetrics
+  getMetrics,
+  monthExpenseComparison
 } from './calculations';
 
 function financeState() {
@@ -134,5 +135,52 @@ describe('category commitments', () => {
     expect(commitmentsByCategory(state, '2026-08')[0]).toEqual({
       name: 'Casa', realized: 40, futureBills: 0, installments: 100
     });
+  });
+});
+
+describe('month expense comparison', () => {
+  const expense = (id: string, date: string, category: string, amount: number) => ({
+    id, date, description: id, type: 'expense' as const, category, amount,
+    paymentMethod: 'Pix', accountOrCard: 'Conta', essential: true, paid: true
+  });
+
+  it('compares totals and categories ordered by largest variation', () => {
+    const state = emptyState();
+    state.transactions = [
+      expense('a', '2026-07-05', 'Mercado', 300),
+      expense('b', '2026-06-05', 'Mercado', 100),
+      expense('c', '2026-07-06', 'Lazer', 50),
+      expense('d', '2026-06-06', 'Transporte', 80),
+      { ...expense('income', '2026-07-01', 'Salário', 1000), type: 'income' as const }
+    ];
+    const comparison = monthExpenseComparison(state, '2026-07');
+    expect(comparison.previousMonth).toBe('2026-06');
+    expect(comparison.currentTotal).toBe(350);
+    expect(comparison.previousTotal).toBe(180);
+    expect(comparison.difference).toBe(170);
+    expect(comparison.hasPreviousData).toBe(true);
+    expect(comparison.categories).toEqual([
+      { name: 'Mercado', current: 300, previous: 100, difference: 200 },
+      { name: 'Transporte', current: 0, previous: 80, difference: -80 },
+      { name: 'Lazer', current: 50, previous: 0, difference: 50 }
+    ]);
+  });
+
+  it('reports no previous data instead of inventing a comparison', () => {
+    const state = emptyState();
+    state.transactions = [expense('a', '2026-07-05', 'Mercado', 300)];
+    const comparison = monthExpenseComparison(state, '2026-07');
+    expect(comparison.hasPreviousData).toBe(false);
+    expect(comparison.previousTotal).toBe(0);
+    expect(comparison.categories).toEqual([
+      { name: 'Mercado', current: 300, previous: 0, difference: 300 }
+    ]);
+  });
+
+  it('crosses the year boundary for the previous month', () => {
+    const state = emptyState();
+    state.transactions = [expense('a', '2026-12-05', 'Mercado', 100)];
+    expect(monthExpenseComparison(state, '2027-01').previousMonth).toBe('2026-12');
+    expect(monthExpenseComparison(state, '2027-01').hasPreviousData).toBe(true);
   });
 });

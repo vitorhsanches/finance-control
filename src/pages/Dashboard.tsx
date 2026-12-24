@@ -4,7 +4,7 @@ import {
 } from "recharts";
 import type { FinanceState } from "../types";
 import {
-  budgetRows, commitmentsByCategory, getInstallmentsForMonth, getMetrics, upcomingBills,
+  budgetRows, commitmentsByCategory, getInstallmentsForMonth, getMetrics, monthExpenseComparison, upcomingBills,
 } from "../lib/calculations";
 import { getFinancialInsights, type FinancialInsightFact } from "../lib/financialInsights";
 import { addMonths, formatDate, money, toNumber, ym } from "../lib/utils";
@@ -31,6 +31,7 @@ export function Dashboard({
       categoryData: commitmentsByCategory(state, month).slice(0, 8),
       budgetData: budgetRows(state, month),
       upcoming: upcomingBills(state, 7),
+      comparison: monthExpenseComparison(state, month),
       evolution,
       insights: getFinancialInsights(state, month),
       monthExpenseItems: state.transactions.filter((t) => t.type === "expense" && ym(t.date) === month)
@@ -113,6 +114,29 @@ export function Dashboard({
         <Context label="Parcelas abertas" value={metrics.openInstallments} state={state} origin="Saldo restante de todos os itens parcelados" />
         <Context label="Patrimônio líquido" value={metrics.netWorth} state={state} origin="Saldo acumulado + investimentos − parcelas abertas" tone={metrics.netWorth >= 0 ? "amount-positive" : "amount-negative"} />
       </dl>
+
+      <Panel title="Comparado ao mês anterior">
+        {data.comparison.hasPreviousData ? <>
+          <p className="dash-comparison-summary">
+            {data.comparison.difference > 0
+              ? <>Você gastou <strong className="amount-negative">{money(data.comparison.difference, state)} a mais</strong> que em {monthLabel(data.comparison.previousMonth)}.</>
+              : data.comparison.difference < 0
+                ? <>Você gastou <strong className="amount-positive">{money(Math.abs(data.comparison.difference), state)} a menos</strong> que em {monthLabel(data.comparison.previousMonth)}.</>
+                : <>Você gastou o mesmo que em {monthLabel(data.comparison.previousMonth)}.</>}
+            <span> Total do mês: {money(data.comparison.currentTotal, state)} · Mês anterior: {money(data.comparison.previousTotal, state)}.</span>
+          </p>
+          <ul className="dash-comparison-list">
+            {data.comparison.categories.slice(0, 5).map((row) => <li key={row.name}>
+              <strong>{row.name}</strong>
+              <span>{money(row.current, state)} agora · {money(row.previous, state)} antes</span>
+              <strong className={row.difference > 0 ? "amount-negative" : row.difference < 0 ? "amount-positive" : ""}>
+                {row.difference > 0 ? `+${money(row.difference, state)}` : row.difference < 0 ? `-${money(Math.abs(row.difference), state)}` : money(0, state)}
+              </strong>
+            </li>)}
+          </ul>
+          {data.comparison.categories.length > 5 && <p className="muted dash-comparison-more">E mais {data.comparison.categories.length - 5} categoria(s), ordenadas pela maior variação.</p>}
+        </> : <Empty message={`Sem gastos lançados em ${monthLabel(data.comparison.previousMonth)} para comparar.`} />}
+      </Panel>
 
       <Panel title="Insights financeiros" action={(
         <button className="secondary" type="button" aria-controls="dashboard-financial-insights"
@@ -227,4 +251,11 @@ function formatInsightFact(fact: FinancialInsightFact, state: FinanceState) {
   }
   if (fact.format === "date") return formatDate(String(fact.value));
   return String(fact.value);
+}
+
+function monthLabel(month: string) {
+  const [year, monthNumber] = month.split("-").map(Number);
+  if (!year || !monthNumber) return month;
+  return new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" })
+    .format(new Date(year, monthNumber - 1, 1));
 }
