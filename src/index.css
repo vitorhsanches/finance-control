@@ -2676,6 +2676,13 @@ td select:focus,
 .dash-context dt { color: #475569; font-size: .78rem; }
 .dash-context dd { margin: 3px 0; color: var(--text); font-size: 1.1rem; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .dash-context small { display: block; color: #475569; font-size: .72rem; line-height: 1.4; }
+.dash-comparison-summary { margin: 0 0 10px; color: var(--text); line-height: 1.5; }
+.dash-comparison-summary span { color: #475569; }
+.dash-comparison-list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.dash-comparison-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: baseline; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+.dash-comparison-list li > span { color: #475569; font-size: .82rem; text-align: right; }
+.dash-comparison-list li > strong:last-child { min-width: 92px; text-align: right; white-space: nowrap; }
+.dash-comparison-more { margin: 10px 0 0; font-size: .82rem; }
 .dash-chart-list, .dash-budget-list { display: none; }
 .dash-page .muted,
 .dash-page .empty,
@@ -2708,6 +2715,9 @@ td select:focus,
   .dash-context > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 8px; }
   .dash-context dd { grid-column: 2; grid-row: 1 / span 2; text-align: right; }
   .dash-context small { grid-column: 1; }
+  .dash-comparison-list li { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; }
+  .dash-comparison-list li > span { grid-column: 1; text-align: left; font-size: .74rem; }
+  .dash-comparison-list li > strong:last-child { grid-column: 2; grid-row: 1 / span 2; min-width: 0; }
   .dash-chart-desktop, .dash-budget-table { display: none; }
   .dash-chart-list, .dash-budget-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
   .dash-chart-list li, .dash-budget-list li { display: grid; min-width: 0; gap: 3px; padding: 5px 0; border-bottom: 1px solid var(--border); color: #334155; font-size: .76rem; }

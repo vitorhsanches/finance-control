@@ -80,6 +80,37 @@ export function expensesByCategory(state: FinanceState, month: string) {
   return [...map.entries()].map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value);
 }
 
+export type CategoryMonthComparison = {
+  name: string;
+  current: number;
+  previous: number;
+  difference: number;
+};
+
+export function monthExpenseComparison(state: FinanceState, month: string) {
+  const previousMonth = addMonths(month, -1);
+  const currentByCategory = new Map(expensesByCategory(state, month).map((row) => [row.name, row.value]));
+  const previousByCategory = new Map(expensesByCategory(state, previousMonth).map((row) => [row.name, row.value]));
+  const names = new Set([...currentByCategory.keys(), ...previousByCategory.keys()]);
+  const categories: CategoryMonthComparison[] = [...names]
+    .map((name) => {
+      const current = currentByCategory.get(name) || 0;
+      const previous = previousByCategory.get(name) || 0;
+      return { name, current, previous, difference: current - previous };
+    })
+    .sort((a, b) => Math.abs(b.difference) - Math.abs(a.difference) || a.name.localeCompare(b.name));
+  const currentTotal = categories.reduce((sum, row) => sum + row.current, 0);
+  const previousTotal = categories.reduce((sum, row) => sum + row.previous, 0);
+  return {
+    previousMonth,
+    currentTotal,
+    previousTotal,
+    difference: currentTotal - previousTotal,
+    hasPreviousData: previousByCategory.size > 0,
+    categories,
+  };
+}
+
 export type CategoryCommitment = {
   name: string;
   realized: number;
