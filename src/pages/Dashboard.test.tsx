@@ -149,3 +149,34 @@ describe('Dashboard upcoming bills alert', () => {
     expect(screen.queryByRole('alert', { name: 'Contas a vencer nos próximos 7 dias' })).not.toBeInTheDocument();
   });
 });
+
+describe('Dashboard month comparison', () => {
+  const expense = (id: string, date: string, category: string, amount: number) => ({
+    id, date, description: id, type: 'expense' as const, category, amount,
+    paymentMethod: 'Pix', accountOrCard: 'Conta', essential: true, paid: true
+  });
+
+  it('shows total and category variation against the previous month', () => {
+    const state = emptyState();
+    state.transactions = [
+      expense('a', '2026-07-05', 'Mercado', 300),
+      expense('b', '2026-06-05', 'Mercado', 100),
+      expense('c', '2026-06-06', 'Transporte', 80)
+    ];
+    render(<Dashboard state={state} month="2026-07" displayName="Teste" email={null} />);
+    expect(screen.getByText('Comparado ao mês anterior')).toBeInTheDocument();
+    expect(screen.getByText(/a mais/)).toHaveTextContent(/R\$\s*120,00 a mais/);
+    expect(screen.getByText(/Total do mês:/)).toHaveTextContent(/R\$\s*300,00/);
+    expect(screen.getByText(/Mês anterior:/)).toHaveTextContent(/R\$\s*180,00/);
+    expect(screen.getByText(/\+R\$\s*200,00/)).toBeInTheDocument();
+    expect(screen.getByText(/-R\$\s*80,00/)).toBeInTheDocument();
+  });
+
+  it('shows an honest empty state when the previous month has no expenses', () => {
+    const state = emptyState();
+    state.transactions = [expense('a', '2026-07-05', 'Mercado', 300)];
+    render(<Dashboard state={state} month="2026-07" displayName="Teste" email={null} />);
+    expect(screen.getByText(/Sem gastos lançados em junho de 2026 para comparar/)).toBeInTheDocument();
+    expect(screen.queryByText(/a mais/)).not.toBeInTheDocument();
+  });
+});

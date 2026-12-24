@@ -107,6 +107,10 @@ test("exports and restores a backup using the browser file flows", async ({ page
   await expect(page.getByRole("status").filter({ hasText: "Backup importado" })).toBeVisible();
 });
 
+test("shows the previous month comparison card on the dashboard", async ({ page }) => {
+  await expect(page.getByText("Comparado ao mês anterior")).toBeVisible();
+});
+
 test("exports the filtered transactions as CSV", async ({ page }) => {
   await page.getByRole("button", { name: "Lançamentos" }).click();
   const typeFilter = page.locator(".transaction-filters").getByLabel("Tipo");
