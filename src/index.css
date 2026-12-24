@@ -2434,6 +2434,7 @@ td select:focus,
 .transaction-edit-fields label { display: grid; gap: 3px; color: #64748b; font-size: 0.7rem; }
 .transaction-edit-fields .transaction-paid { display: flex; align-items: center; gap: 6px; color: #334155; }
 .transaction-edit-fields .transaction-paid input { width: auto; }
+.transaction-quick-dates { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
 .transaction-date-warning { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
 .transaction-date-warning span { width: 100%; color: #92400e; font-size: 0.72rem; font-weight: 700; }
 
