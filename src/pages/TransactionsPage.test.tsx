@@ -162,3 +162,41 @@ describe("TransactionsPage undo delete", () => {
     expect(screen.queryByRole("button", { name: "Excluir lançamento Mercado" })).not.toBeInTheDocument();
   });
 });
+
+describe("TransactionsPage CSV export", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("exports only the filtered rows as CSV", async () => {
+    setup([income, expense]);
+    fireEvent.change(screen.getByLabelText("Categoria"), { target: { value: "Casa" } });
+
+    const createURL = vi.spyOn(URL, "createObjectURL");
+    let downloadName = "";
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+      downloadName = this.download;
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /exportar csv/i }));
+
+    expect(createURL).toHaveBeenCalledTimes(1);
+    expect(downloadName).toBe("lancamentos-2026-07.csv");
+    const blob = createURL.mock.calls[0][0] as Blob;
+    expect(blob.type).toContain("text/csv");
+    const content = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(reader.error);
+      reader.readAsText(blob);
+    });
+    expect(content).toContain("Data;Descrição;Tipo;Categoria;Conta/cartão;Pagamento;Valor;Status");
+    expect(content).toContain("02/07/2026;Mercado;Despesa;Casa;Conta;Pix;-250,00;Pago");
+    expect(content).not.toContain("Salário");
+  });
+
+  it("disables the export button when no row matches", () => {
+    setup([]);
+    expect(screen.getByRole("button", { name: /exportar csv/i })).toBeDisabled();
+  });
+});

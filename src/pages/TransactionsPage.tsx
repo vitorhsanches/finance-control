@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, ChevronDown, Copy, Pencil, Plus, Search, Trash2, X } from "lucide-react";
+import { Check, ChevronDown, Copy, Download, Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import type { Transaction } from "../types";
 import { currentMonth, formatDate, money, todayISO, toNumber, uid, ym } from "../lib/utils";
+import { transactionsToCsv } from "../lib/transactionsCsv";
 import { Empty, MoneyInput, Panel, Select } from "../components/ui";
 import type { PageProps } from "./types";
 
@@ -192,6 +193,16 @@ export function TransactionsPage({ state, updateState, month, onDeleteTransactio
     setFeedback("Lançamento restaurado.");
   };
 
+  const exportCsv = () => {
+    const blob = new Blob([transactionsToCsv(rows)], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `lancamentos-${month}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
   const clearFilters = () => {
     setQuery("");
     setCategory("Todos");
@@ -224,7 +235,8 @@ export function TransactionsPage({ state, updateState, month, onDeleteTransactio
       </div>
 
       <div className="transaction-results" aria-live="polite">
-        <strong>{rows.length}</strong> de {monthRows.length} lançamento(s)
+        <span><strong>{rows.length}</strong> de {monthRows.length} lançamento(s)</span>
+        <button className="secondary small transaction-export" type="button" onClick={exportCsv} disabled={!rows.length}><Download size={15} /> Exportar CSV</button>
       </div>
 
       <div className="transaction-summary" aria-label="Resumo dos lançamentos">

@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => {
@@ -104,4 +105,22 @@ test("exports and restores a backup using the browser file flows", async ({ page
 
   await expect(newTransaction).toHaveCount(0);
   await expect(page.getByRole("status").filter({ hasText: "Backup importado" })).toBeVisible();
+});
+
+test("exports the filtered transactions as CSV", async ({ page }) => {
+  await page.getByRole("button", { name: "Lançamentos" }).click();
+  const typeFilter = page.locator(".transaction-filters").getByLabel("Tipo");
+  await typeFilter.selectOption("expense");
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Exportar CSV" }).click();
+  const download = await downloadPromise;
+
+  expect(download.suggestedFilename()).toMatch(/^lancamentos-\d{4}-\d{2}\.csv$/);
+  const downloadPath = await download.path();
+  expect(downloadPath).toBeTruthy();
+  const content = await readFile(downloadPath!, "utf-8");
+  expect(content).toContain("Data;Descrição;Tipo;Categoria;Conta/cartão;Pagamento;Valor;Status");
+  expect(content).toContain(";Despesa;");
+  expect(content).not.toContain(";Receita;");
 });
