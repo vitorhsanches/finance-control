@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, ChevronDown, Download, Pencil, Plus, Search, Trash2, X } from "lucide-react";
+import { Check, ChevronDown, Copy, Download, Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import type { Transaction } from "../types";
 import { currentMonth, formatDate, money, todayISO, toNumber, uid, ym } from "../lib/utils";
 import { transactionsToCsv } from "../lib/transactionsCsv";
@@ -90,6 +90,35 @@ export function TransactionsPage({ state, updateState, month, onDeleteTransactio
     setEditingId(transaction.id);
     setDraft(transaction);
     setFeedback("Lançamento criado. Complete os dados e salve as alterações.");
+  };
+
+  const duplicate = (transaction: Transaction) => {
+    // Cópia manual de um lançamento existente: reaproveita descrição, valor,
+    // tipo, categoria, conta/cartão e pagamento, com a data de hoje (ou o
+    // primeiro dia do mês em exibição, como no "Adicionar", para a cópia
+    // continuar visível fora do mês atual). Metadados de importação
+    // (source/externalHash) não são copiados para não colidir com a
+    // detecção de duplicados da importação.
+    const copy: Transaction = {
+      id: uid("tr"),
+      date: month === currentMonth() ? todayISO() : `${month}-01`,
+      description: transaction.description,
+      type: transaction.type,
+      category: transaction.category,
+      subcategory: transaction.subcategory,
+      amount: transaction.amount,
+      paymentMethod: transaction.paymentMethod,
+      accountOrCard: transaction.accountOrCard,
+      essential: transaction.essential,
+      paid: transaction.paid,
+      notes: transaction.notes,
+    };
+    clearUndo();
+    updateState((previous) => ({ ...previous, transactions: [copy, ...previous.transactions] }));
+    setEditingId(copy.id);
+    setDraft(copy);
+    setPendingDate(null);
+    setFeedback(`Lançamento “${transaction.description}” duplicado. Confira os dados e salve as alterações.`);
   };
 
   const startEditing = (transaction: Transaction) => {
@@ -244,7 +273,7 @@ export function TransactionsPage({ state, updateState, month, onDeleteTransactio
                     </td>
                     <td className="transaction-actions" data-label="Ações">
                       <button type="button" className="transaction-details-toggle" aria-expanded={expanded} aria-label={`${expanded ? "Ocultar" : "Mostrar"} detalhes de ${transaction.description}`} onClick={() => toggleDetails(transaction.id)}><ChevronDown size={17} /></button>
-                      {isEditing ? <><button type="button" className="icon transaction-save" aria-label={`Salvar ${transaction.description}`} onClick={saveEdit} disabled={Boolean(pendingDate)}><Check size={16} /></button><button type="button" className="icon" aria-label={`Cancelar edição de ${transaction.description}`} onClick={() => { setEditingId(null); setDraft(null); setPendingDate(null); }}><X size={16} /></button></> : <button type="button" className="icon" aria-label={`Editar lançamento ${transaction.description}`} onClick={() => startEditing(transaction)}><Pencil size={15} /></button>}
+                      {isEditing ? <><button type="button" className="icon transaction-save" aria-label={`Salvar ${transaction.description}`} onClick={saveEdit} disabled={Boolean(pendingDate)}><Check size={16} /></button><button type="button" className="icon" aria-label={`Cancelar edição de ${transaction.description}`} onClick={() => { setEditingId(null); setDraft(null); setPendingDate(null); }}><X size={16} /></button></> : <><button type="button" className="icon" aria-label={`Editar lançamento ${transaction.description}`} onClick={() => startEditing(transaction)}><Pencil size={15} /></button><button type="button" className="icon" aria-label={`Duplicar lançamento ${transaction.description}`} title="Duplicar lançamento" onClick={() => duplicate(transaction)}><Copy size={15} /></button></>}
                       <button type="button" className="icon danger" aria-label={`Excluir lançamento ${transaction.description}`} onClick={() => remove(transaction)}><Trash2 size={15} /></button>
                     </td>
                   </tr>
