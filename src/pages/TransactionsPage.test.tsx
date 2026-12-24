@@ -163,6 +163,28 @@ describe("TransactionsPage undo delete", () => {
   });
 });
 
+describe("TransactionsPage quick date buttons", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("fills the date field with yesterday and today in one tap", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 6, 10, 12));
+    render(<StatefulPage initial={[expense]} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Editar lançamento Mercado" }));
+    const dateInput = screen.getByLabelText("Data de Mercado");
+    expect(dateInput).toHaveValue("2026-07-02");
+
+    fireEvent.click(screen.getByRole("button", { name: "Data de ontem para Mercado" }));
+    expect(dateInput).toHaveValue("2026-07-09");
+
+    fireEvent.click(screen.getByRole("button", { name: "Data de hoje para Mercado" }));
+    expect(dateInput).toHaveValue("2026-07-10");
+  });
+});
+
 describe("TransactionsPage CSV export", () => {
   afterEach(() => {
     vi.restoreAllMocks();

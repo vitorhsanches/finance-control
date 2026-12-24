@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronDown, Copy, Download, Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import type { Transaction } from "../types";
-import { currentMonth, formatDate, money, todayISO, toNumber, uid, ym } from "../lib/utils";
+import { currentMonth, formatDate, money, todayISO, toNumber, uid, yesterdayISO, ym } from "../lib/utils";
 import { transactionsToCsv } from "../lib/transactionsCsv";
 import { Empty, MoneyInput, Panel, Select } from "../components/ui";
 import type { PageProps } from "./types";
@@ -260,7 +260,7 @@ export function TransactionsPage({ state, updateState, month, onDeleteTransactio
                       {isEditing ? <input aria-label={`Descrição de ${transaction.description}`} value={draft.description} onChange={(event) => updateDraft({ description: event.target.value })} /> : <><strong>{transaction.description}</strong><span>{transaction.type === "income" ? "Receita" : "Despesa"}</span></>}
                     </td>
                     <td data-label="Data">
-                      {isEditing ? <><input aria-label={`Data de ${transaction.description}`} type="date" required value={pendingDate || draft.date || todayISO()} onChange={(event) => changeDraftDate(event.target.value)} />{pendingDate && <div className="transaction-date-warning"><span>Mudança de mês pendente</span><button className="secondary small" onClick={() => { updateDraft({ date: pendingDate }); setPendingDate(null); }}>Confirmar</button><button className="secondary small" onClick={() => setPendingDate(null)}>Cancelar</button></div>}</> : <span>{formatDate(transaction.date)}</span>}
+                      {isEditing ? <><input aria-label={`Data de ${transaction.description}`} type="date" required value={pendingDate || draft.date || todayISO()} onChange={(event) => changeDraftDate(event.target.value)} /><div className="transaction-quick-dates"><button type="button" className="secondary small" aria-label={`Data de hoje para ${transaction.description}`} onClick={() => changeDraftDate(todayISO())}>Hoje</button><button type="button" className="secondary small" aria-label={`Data de ontem para ${transaction.description}`} onClick={() => changeDraftDate(yesterdayISO())}>Ontem</button></div>{pendingDate && <div className="transaction-date-warning"><span>Mudança de mês pendente</span><button className="secondary small" onClick={() => { updateDraft({ date: pendingDate }); setPendingDate(null); }}>Confirmar</button><button className="secondary small" onClick={() => setPendingDate(null)}>Cancelar</button></div>}</> : <span>{formatDate(transaction.date)}</span>}
                     </td>
                     <td className="transaction-meta" data-label="Categoria e conta">
                       {isEditing ? <><select aria-label={`Categoria de ${transaction.description}`} value={draft.category} onChange={(event) => updateDraft({ category: event.target.value })}>{categoryOptions(draft).map((item) => <option key={item}>{item}</option>)}</select><select aria-label={`Conta/cartão de ${transaction.description}`} value={draft.accountOrCard} onChange={(event) => updateDraft({ accountOrCard: event.target.value })}>{accounts.map((item) => <option key={item}>{item}</option>)}</select></> : <><strong>{transaction.category}</strong><span>{transaction.accountOrCard}</span></>}

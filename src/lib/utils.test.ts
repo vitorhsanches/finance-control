@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { parseDateToISO, todayISO } from './utils';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { parseDateToISO, todayISO, yesterdayISO } from './utils';
 
 describe('parseDateToISO', () => {
   it('keeps valid ISO and BR dates unchanged', () => {
@@ -24,5 +24,18 @@ describe('parseDateToISO', () => {
     '2026-12-00'
   ])('falls back to today for impossible date %s', (value) => {
     expect(parseDateToISO(value)).toBe(todayISO());
+  });
+});
+
+describe('yesterdayISO', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('returns the previous day, crossing month and year boundaries', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 0, 1, 12));
+    expect(todayISO()).toBe('2026-01-01');
+    expect(yesterdayISO()).toBe('2025-12-31');
   });
 });
