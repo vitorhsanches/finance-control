@@ -180,3 +180,33 @@ describe('Dashboard month comparison', () => {
     expect(screen.queryByText(/a mais/)).not.toBeInTheDocument();
   });
 });
+
+describe('Dashboard budget alert', () => {
+  it('shows a visible alert when a category passes 80 percent of its budget', () => {
+    const state = emptyState();
+    state.budgets = [
+      { id: 'food', month: '2026-07', category: 'Alimentação', monthlyBudget: 100 },
+      { id: 'home', month: '2026-07', category: 'Casa', monthlyBudget: 100 }
+    ];
+    state.transactions = [
+      { id: 'a', date: '2026-07-08', description: 'Mercado', type: 'expense', category: 'Alimentação', amount: 90, paymentMethod: 'Pix', accountOrCard: 'Conta', essential: true, paid: true },
+      { id: 'b', date: '2026-07-09', description: 'Conta', type: 'expense', category: 'Casa', amount: 50, paymentMethod: 'Pix', accountOrCard: 'Conta', essential: true, paid: true }
+    ];
+    render(<Dashboard state={state} month="2026-07" displayName="Teste" email={null} />);
+    const alert = screen.getByRole('alert', { name: 'Categorias perto do limite do orçamento' });
+    expect(alert).toHaveTextContent('1 categoria já passou de 80% do orçamento do mês');
+    expect(alert).toHaveTextContent(/Alimentação · 90% do orçamento/);
+    expect(alert).toHaveTextContent(/restam R\$\s*10,00/);
+    expect(alert).not.toHaveTextContent('Casa');
+  });
+
+  it('hides the alert when no category reaches the threshold', () => {
+    const state = emptyState();
+    state.budgets = [{ id: 'food', month: '2026-07', category: 'Alimentação', monthlyBudget: 100 }];
+    state.transactions = [
+      { id: 'a', date: '2026-07-08', description: 'Mercado', type: 'expense', category: 'Alimentação', amount: 50, paymentMethod: 'Pix', accountOrCard: 'Conta', essential: true, paid: true }
+    ];
+    render(<Dashboard state={state} month="2026-07" displayName="Teste" email={null} />);
+    expect(screen.queryByRole('alert', { name: 'Categorias perto do limite do orçamento' })).not.toBeInTheDocument();
+  });
+});
