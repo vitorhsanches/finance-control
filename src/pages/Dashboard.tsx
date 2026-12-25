@@ -4,7 +4,7 @@ import {
 } from "recharts";
 import type { FinanceState } from "../types";
 import {
-  budgetRows, commitmentsByCategory, getInstallmentsForMonth, getMetrics, monthExpenseComparison, upcomingBills,
+  budgetRows, budgetUsageAlerts, commitmentsByCategory, getInstallmentsForMonth, getMetrics, monthExpenseComparison, upcomingBills,
 } from "../lib/calculations";
 import { getFinancialInsights, type FinancialInsightFact } from "../lib/financialInsights";
 import { addMonths, formatDate, money, toNumber, ym } from "../lib/utils";
@@ -30,6 +30,7 @@ export function Dashboard({
       metrics: getMetrics(state, month),
       categoryData: commitmentsByCategory(state, month).slice(0, 8),
       budgetData: budgetRows(state, month),
+      budgetAlerts: budgetUsageAlerts(state, month),
       upcoming: upcomingBills(state, 7),
       comparison: monthExpenseComparison(state, month),
       evolution,
@@ -74,6 +75,35 @@ export function Dashboard({
           {data.upcoming.length > 5 && (
             <span className="upcoming-bills-alert-more">
               E mais {data.upcoming.length - 5} conta(s) no período. Veja a lista completa em “Vencendo nos próximos 7 dias”.
+            </span>
+          )}
+        </section>
+      )}
+      {data.budgetAlerts.length > 0 && (
+        <section className="notice warn budget-alert" role="alert" aria-label="Categorias perto do limite do orçamento">
+          <div className="upcoming-bills-alert-heading">
+            <strong>
+              {data.budgetAlerts.length === 1
+                ? "1 categoria já passou de 80% do orçamento do mês"
+                : `${data.budgetAlerts.length} categorias já passaram de 80% do orçamento do mês`}
+            </strong>
+          </div>
+          <ul className="upcoming-bills-alert-list">
+            {data.budgetAlerts.slice(0, 5).map((budget) => (
+              <li key={budget.id}>
+                <span>
+                  {budget.category} · {budget.usagePercent.toLocaleString("pt-BR", { maximumFractionDigits: 0 })}% do orçamento
+                  {budget.difference < 0
+                    ? ` · passou ${money(Math.abs(budget.difference), state)} do limite`
+                    : ` · restam ${money(budget.difference, state)}`}
+                </span>
+                <strong>{money(budget.spent, state)} de {money(budget.monthlyBudget, state)}</strong>
+              </li>
+            ))}
+          </ul>
+          {data.budgetAlerts.length > 5 && (
+            <span className="upcoming-bills-alert-more">
+              E mais {data.budgetAlerts.length - 5} categoria(s) acima de 80%. Veja todas em “Metas por categoria”.
             </span>
           )}
         </section>

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { emptyState } from '../data/sample';
 import {
   budgetRows,
+  budgetUsageAlerts,
   commitmentsByCategory,
   expensesByCategory,
   getFirstPaymentMonth,
@@ -182,5 +183,25 @@ describe('month expense comparison', () => {
     state.transactions = [expense('a', '2026-12-05', 'Mercado', 100)];
     expect(monthExpenseComparison(state, '2027-01').previousMonth).toBe('2026-12');
     expect(monthExpenseComparison(state, '2027-01').hasPreviousData).toBe(true);
+  });
+});
+
+describe('budget usage alerts', () => {
+  it('flags categories at 80 percent or more, sorted by usage, ignoring zero budgets', () => {
+    const state = financeState();
+    state.budgets = [
+      { id: 'close', month: '2026-07', category: 'Mercado', monthlyBudget: 300 },
+      { id: 'over', month: '2026-07', category: 'Lazer', monthlyBudget: 40 },
+      { id: 'safe', month: '2026-07', category: 'Casa', monthlyBudget: 100 },
+      { id: 'zero', month: '2026-07', category: 'Compras', monthlyBudget: 0 }
+    ];
+    const alerts = budgetUsageAlerts(state, '2026-07');
+    expect(alerts.map((a) => a.id)).toEqual(['over', 'close']);
+    expect(alerts[0].usagePercent).toBeCloseTo(125);
+    expect(alerts[1].usagePercent).toBeCloseTo(83.48, 1);
+  });
+
+  it('returns nothing when every category is below the threshold', () => {
+    expect(budgetUsageAlerts(financeState(), '2026-07')).toEqual([]);
   });
 });

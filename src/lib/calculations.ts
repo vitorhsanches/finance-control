@@ -168,6 +168,16 @@ export function budgetRows(state: FinanceState, month: string) {
     });
 }
 
+export const BUDGET_ALERT_THRESHOLD_PERCENT = 80;
+
+export function budgetUsageAlerts(state: FinanceState, month: string) {
+  return budgetRows(state, month)
+    .filter((b) => toNumber(b.monthlyBudget) > 0)
+    .map((b) => ({ ...b, usagePercent: (b.spent / toNumber(b.monthlyBudget)) * 100 }))
+    .filter((b) => b.usagePercent >= BUDGET_ALERT_THRESHOLD_PERCENT)
+    .sort((a, b) => b.usagePercent - a.usagePercent);
+}
+
 export function upcomingBills(state: FinanceState, days = 7) {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
