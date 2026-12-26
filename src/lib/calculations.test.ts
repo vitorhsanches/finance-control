@@ -9,6 +9,7 @@ import {
   getInstallmentAmount,
   getInstallmentsForMonth,
   getMetrics,
+  monthEndProjection,
   monthExpenseComparison
 } from './calculations';
 
@@ -203,5 +204,37 @@ describe('budget usage alerts', () => {
 
   it('returns nothing when every category is below the threshold', () => {
     expect(budgetUsageAlerts(financeState(), '2026-07')).toEqual([]);
+  });
+});
+
+describe('month end projection', () => {
+  it('projects the month total from the daily spending rate and compares with the budget', () => {
+    const state = financeState();
+    const projection = monthEndProjection(state, '2026-07', new Date(2026, 6, 10));
+    expect(projection.spentSoFar).toBeCloseTo(300.45);
+    expect(projection.daysElapsed).toBe(10);
+    expect(projection.daysInMonth).toBe(31);
+    expect(projection.daysRemaining).toBe(21);
+    expect(projection.dailyRate).toBeCloseTo(30.045);
+    expect(projection.projectedTotal).toBeCloseTo(931.395);
+    expect(projection.budgetTotal).toBe(400);
+    expect(projection.willExceedBudget).toBe(true);
+  });
+
+  it('ignores future-dated expenses and handles months without budget', () => {
+    const state = financeState();
+    state.budgets = [];
+    state.transactions.push({ id: 'future', date: '2026-07-25', description: 'Futuro', type: 'expense', category: 'Lazer', amount: 1000, paymentMethod: 'Pix', accountOrCard: 'Conta', essential: false, paid: false });
+    const projection = monthEndProjection(state, '2026-07', new Date(2026, 6, 10));
+    expect(projection.spentSoFar).toBeCloseTo(300.45);
+    expect(projection.hasBudget).toBe(false);
+    expect(projection.willExceedBudget).toBe(false);
+  });
+
+  it('treats a past month as fully elapsed', () => {
+    const projection = monthEndProjection(financeState(), '2026-07', new Date(2026, 7, 5));
+    expect(projection.daysElapsed).toBe(31);
+    expect(projection.daysRemaining).toBe(0);
+    expect(projection.projectedTotal).toBeCloseTo(300.45);
   });
 });
