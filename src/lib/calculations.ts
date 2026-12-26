@@ -191,3 +191,45 @@ export function upcomingBills(state: FinanceState, days = 7) {
     })
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
 }
+
+export type MonthEndProjection = {
+  spentSoFar: number;
+  daysElapsed: number;
+  daysInMonth: number;
+  daysRemaining: number;
+  dailyRate: number;
+  projectedTotal: number;
+  budgetTotal: number;
+  budgetDifference: number;
+  hasBudget: boolean;
+  willExceedBudget: boolean;
+};
+
+export function monthEndProjection(state: FinanceState, month: string, today = new Date()): MonthEndProjection {
+  const [year, monthNumber] = month.split('-').map(Number);
+  const daysInMonth = new Date(year, monthNumber, 0).getDate();
+  const todayMonth = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+  const daysElapsed = month < todayMonth ? daysInMonth : month > todayMonth ? 0 : Math.min(today.getDate(), daysInMonth);
+  const daysRemaining = daysInMonth - daysElapsed;
+  const cutoff = `${month}-${String(daysElapsed).padStart(2, '0')}`;
+  const spentSoFar = state.transactions
+    .filter((t) => t.type === 'expense' && ym(t.date) === month && (daysElapsed === 0 ? false : t.date <= cutoff))
+    .reduce((sum, t) => sum + toNumber(t.amount), 0);
+  const dailyRate = daysElapsed > 0 ? spentSoFar / daysElapsed : 0;
+  const projectedTotal = spentSoFar + dailyRate * daysRemaining;
+  const budgetTotal = state.budgets
+    .filter((b) => b.month === month)
+    .reduce((sum, b) => sum + toNumber(b.monthlyBudget), 0);
+  return {
+    spentSoFar,
+    daysElapsed,
+    daysInMonth,
+    daysRemaining,
+    dailyRate,
+    projectedTotal,
+    budgetTotal,
+    budgetDifference: budgetTotal - projectedTotal,
+    hasBudget: budgetTotal > 0,
+    willExceedBudget: budgetTotal > 0 && projectedTotal > budgetTotal,
+  };
+}

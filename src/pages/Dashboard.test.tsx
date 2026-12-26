@@ -210,3 +210,23 @@ describe('Dashboard budget alert', () => {
     expect(screen.queryByRole('alert', { name: 'Categorias perto do limite do orçamento' })).not.toBeInTheDocument();
   });
 });
+
+describe('Dashboard month end projection', () => {
+  it('shows the projected month total against the total budget', () => {
+    const state = emptyState();
+    state.budgets = [{ id: 'food', month: '2026-07', category: 'Alimentação', monthlyBudget: 100 }];
+    state.transactions = [
+      { id: 'a', date: '2026-07-08', description: 'Mercado', type: 'expense', category: 'Alimentação', amount: 90, paymentMethod: 'Pix', accountOrCard: 'Conta', essential: true, paid: true }
+    ];
+    render(<Dashboard state={state} month="2026-07" displayName="Teste" email={null} />);
+    expect(screen.getByText('Projeção de fechamento do mês')).toBeInTheDocument();
+    expect(screen.getByText(/No ritmo atual, você fecha o mês gastando/)).toBeInTheDocument();
+    expect(screen.getByText(/Orçamento total do mês:/)).toHaveTextContent(/R\$\s*100,00/);
+  });
+
+  it('says when there is no budget to compare', () => {
+    const state = emptyState();
+    render(<Dashboard state={state} month="2026-07" displayName="Teste" email={null} />);
+    expect(screen.getByText(/Sem orçamento de categorias neste mês para comparar/)).toBeInTheDocument();
+  });
+});

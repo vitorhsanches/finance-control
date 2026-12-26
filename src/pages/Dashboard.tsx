@@ -4,7 +4,7 @@ import {
 } from "recharts";
 import type { FinanceState } from "../types";
 import {
-  budgetRows, budgetUsageAlerts, commitmentsByCategory, getInstallmentsForMonth, getMetrics, monthExpenseComparison, upcomingBills,
+  budgetRows, budgetUsageAlerts, commitmentsByCategory, getInstallmentsForMonth, getMetrics, monthEndProjection, monthExpenseComparison, upcomingBills,
 } from "../lib/calculations";
 import { getFinancialInsights, type FinancialInsightFact } from "../lib/financialInsights";
 import { addMonths, formatDate, money, toNumber, ym } from "../lib/utils";
@@ -33,6 +33,7 @@ export function Dashboard({
       budgetAlerts: budgetUsageAlerts(state, month),
       upcoming: upcomingBills(state, 7),
       comparison: monthExpenseComparison(state, month),
+      projection: monthEndProjection(state, month),
       evolution,
       insights: getFinancialInsights(state, month),
       monthExpenseItems: state.transactions.filter((t) => t.type === "expense" && ym(t.date) === month)
@@ -166,6 +167,21 @@ export function Dashboard({
           </ul>
           {data.comparison.categories.length > 5 && <p className="muted dash-comparison-more">E mais {data.comparison.categories.length - 5} categoria(s), ordenadas pela maior variação.</p>}
         </> : <Empty message={`Sem gastos lançados em ${monthLabel(data.comparison.previousMonth)} para comparar.`} />}
+      </Panel>
+
+      <Panel title="Projeção de fechamento do mês">
+        <p className="dash-comparison-summary">
+          No ritmo atual, você fecha o mês gastando <strong className={data.projection.willExceedBudget ? "amount-negative" : "amount-positive"}>{money(data.projection.projectedTotal, state)}</strong>.
+          <span> Gasto até hoje: {money(data.projection.spentSoFar, state)} em {data.projection.daysElapsed} dia(s), média de {money(data.projection.dailyRate, state)} por dia, com {data.projection.daysRemaining} dia(s) restantes.</span>
+        </p>
+        {data.projection.hasBudget ? (
+          <p className="muted">
+            Orçamento total do mês: {money(data.projection.budgetTotal, state)}.{" "}
+            {data.projection.willExceedBudget
+              ? <>Nesse ritmo, passa <strong className="amount-negative">{money(Math.abs(data.projection.budgetDifference), state)}</strong> do orçamento.</>
+              : <>Nesse ritmo, fecha <strong className="amount-positive">{money(data.projection.budgetDifference, state)}</strong> abaixo do orçamento.</>}
+          </p>
+        ) : <p className="muted">Sem orçamento de categorias neste mês para comparar com a projeção.</p>}
       </Panel>
 
       <Panel title="Insights financeiros" action={(
